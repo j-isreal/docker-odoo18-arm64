@@ -1,0 +1,33 @@
+services:
+  web:
+    image: sjc.vultrcr.com/icllc/odoo-arm64:latest
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+    environment:
+      - PASSWORD_FILE=/run/secrets/postgresql_password
+    secrets:
+      - postgresql_password
+  db:
+    image: postgres:17
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgresql_password
+      - POSTGRES_USER=odoo
+      - PGDATA=/var/lib/postgresql/data
+    volumes:
+      - odoo-db:/var/lib/postgresql/data
+    secrets:
+      - postgresql_password
+volumes:
+  odoo-data:
+  odoo-db:
+
+secrets:
+  postgresql_password:
+    file: odoo_pg_pass
